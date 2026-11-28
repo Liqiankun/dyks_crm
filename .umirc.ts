@@ -9,7 +9,7 @@ export default defineConfig({
   request: {},
   locale: { default: 'zh-CN', antd: true, baseNavigator: false },
   layout: {
-    title: 'CRM 管理系统',
+    title: 'DYKS数据管理系统',
     locale: false,
   },
   proxy: {
@@ -22,16 +22,17 @@ export default defineConfig({
     { path: '/user/login', component: './Login', layout: false },
     { path: '/', redirect: '/applications' },
     {
-      name: 'Application',
+      name: '公司',
+      path: '/companies',
+      icon: 'BankOutlined',
+      access: 'isAdmin',
+      component: './Company',
+    },
+    {
+      name: '应用',
       path: '/applications',
       icon: 'AppstoreOutlined',
       component: './Application',
-    },
-    {
-      path: '/applications/:id',
-      component: './Application/Detail',
-      hideInMenu: true,
-      name: 'Application 详情',
     },
     {
       name: '用户管理',

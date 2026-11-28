@@ -18,7 +18,9 @@ export type Role = 'admin' | 'user';
 
 export interface CurrentUser {
   id: string;
+  /** 用户账号（登录用） */
   username: string;
+  /** 用户名 */
   name: string;
   role: Role;
 }
@@ -31,47 +33,39 @@ export interface User extends CurrentUser {
 /** 1 快手 2 抖音 */
 export type AppType = 1 | 2;
 
+export interface UserBrief {
+  id: string;
+  username: string;
+  name: string;
+}
+
+export interface Company {
+  id: string;
+  /** 10 位公司编号，系统自动生成 */
+  company_no: string;
+  name: string;
+  user_id: string;
+  user: UserBrief | null;
+  contact: string;
+  contact_phone: string;
+  /** 快手 secret，非必填 */
+  ks_secret: string;
+  /** 抖音 secret，非必填 */
+  dy_secret: string;
+  created_at: string;
+}
+
 export interface Application {
   id: string;
   name: string;
   type: AppType;
   app_id: string;
-  user_id: string;
-  user: { id: string; username: string; name: string } | null;
+  /** 仅超级管理员可见 */
+  app_secret?: string;
+  company_id: string;
+  company: { id: string; name: string; company_no: string; user: UserBrief | null } | null;
   remark: string;
   created_at: string;
-}
-
-export interface InteractionData {
-  id: string;
-  application_id: string;
-  type: number;
-  date: string;
-  queryCnt: number;
-  impression: number;
-  impressionRadio: number;
-  click: number;
-  clickRadio: number;
-  ecpm: number;
-  costTotal: number;
-}
-
-export interface InteractionSummary {
-  queryCnt: number;
-  impression: number;
-  impressionRadio: number;
-  click: number;
-  clickRadio: number;
-  ecpm: number;
-  costTotal: number;
-}
-
-export interface InteractionResult {
-  items: InteractionData[];
-  total: number;
-  current: number;
-  pageSize: number;
-  summary: InteractionSummary;
 }
 
 export const TOKEN_KEY = 'crm_token';
@@ -105,7 +99,23 @@ export const updateUser = (id: string, data: Partial<User> & { password?: string
 export const deleteUser = (id: string) =>
   request<ApiResponse<boolean>>(`/api/users/${id}`, { method: 'DELETE' });
 
-// ---------- Application ----------
+// ---------- 公司 ----------
+export const listCompanies = (params: Record<string, any>) =>
+  request<ApiResponse<PageResult<Company>>>('/api/companies', { params });
+
+export const companyOptions = (params?: { user_id?: string }) =>
+  request<ApiResponse<{ label: string; value: string }[]>>('/api/companies/options', { params });
+
+export const createCompany = (data: Partial<Company>) =>
+  request<ApiResponse<Company>>('/api/companies', { method: 'POST', data });
+
+export const updateCompany = (id: string, data: Partial<Company>) =>
+  request<ApiResponse<Company>>(`/api/companies/${id}`, { method: 'PUT', data });
+
+export const deleteCompany = (id: string) =>
+  request<ApiResponse<boolean>>(`/api/companies/${id}`, { method: 'DELETE' });
+
+// ---------- 应用 ----------
 export const listApplications = (params: Record<string, any>) =>
   request<ApiResponse<PageResult<Application>>>('/api/applications', { params });
 
@@ -120,19 +130,3 @@ export const updateApplication = (id: string, data: Partial<Application>) =>
 
 export const deleteApplication = (id: string) =>
   request<ApiResponse<boolean>>(`/api/applications/${id}`, { method: 'DELETE' });
-
-// ---------- 点击数据 ----------
-export const listInteractionData = (appId: string, params: Record<string, any>) =>
-  request<ApiResponse<InteractionResult>>(`/api/applications/${appId}/interaction-data`, { params });
-
-export const importInteractionData = (appId: string, data: unknown) =>
-  request<ApiResponse<{ total: number; inserted: number; updated: number }>>(
-    `/api/applications/${appId}/interaction-data`,
-    { method: 'POST', data },
-  );
-
-export const updateInteractionData = (id: string, data: Partial<InteractionData>) =>
-  request<ApiResponse<InteractionData>>(`/api/interaction-data/${id}`, { method: 'PUT', data });
-
-export const deleteInteractionData = (id: string) =>
-  request<ApiResponse<boolean>>(`/api/interaction-data/${id}`, { method: 'DELETE' });

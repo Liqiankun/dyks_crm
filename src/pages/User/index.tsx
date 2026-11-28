@@ -20,8 +20,8 @@ export default function UserPage() {
   const [open, setOpen] = useState(false);
 
   const columns: ProColumns<User>[] = [
-    { title: '用户名', dataIndex: 'username' },
-    { title: '姓名', dataIndex: 'name' },
+    { title: '用户名', dataIndex: 'name' },
+    { title: '用户账号', dataIndex: 'username', copyable: true },
     {
       title: '角色',
       dataIndex: 'role',
@@ -115,18 +115,20 @@ export default function UserPage() {
           return true;
         }}
       >
+        <ProFormText name="name" label="用户名" rules={[{ required: true, message: '请输入用户名' }]} />
         <ProFormText
           name="username"
-          label="用户名"
+          label="用户账号"
+          tooltip="登录用，创建后不可修改"
           disabled={!!editing}
-          rules={[{ required: true, message: '请输入用户名' }]}
+          rules={[{ required: true, message: '请输入用户账号' }]}
         />
-        <ProFormText name="name" label="姓名" />
         <ProFormText.Password
           name="password"
-          label={editing ? '新密码（留空不修改）' : '密码'}
+          label={editing ? '新密码（留空不修改）' : '用户密码'}
+          fieldProps={{ autoComplete: 'new-password' }}
           rules={[
-            { required: !editing, message: '请输入密码' },
+            { required: !editing, message: '请输入用户密码' },
             { min: 6, message: '密码至少 6 位' },
           ]}
         />
